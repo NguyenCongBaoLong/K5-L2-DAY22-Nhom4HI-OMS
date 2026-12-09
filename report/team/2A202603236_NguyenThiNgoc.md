@@ -41,10 +41,10 @@ Với 4 ảnh Pose, mỗi người đủ scope có một skeleton 17 điểm. ID
 - Ảnh `wb08`: Bình gán OMS độc lập lần 2, Bình gán Pose lần 2. Long chốt bản cuối.
 - Ảnh `wb13`: Hưng gán Pose lần 2. Long chốt bản cuối.
 - Ảnh `wb20`: Bình gán Pose lần 2. Long chốt bản cuối.
-- Ảnh `wb17`: mình gán OMS độc lập lần 2 cho bản lần 1 của Bình. Kết quả đối chiếu: <ghi bất đồng nếu có, ví dụ khác ghế, khác belt hoặc thiếu box>.
+- Ảnh `wb17`: mình gán OMS độc lập lần 2 cho bản lần 1 của Bình. Kết quả đối chiếu: đồng thuận 100% về số box (3 boxes: `child_seat` S3, `person` child S3 `can_review=true`, `child_seat` S5), lớp, ghế, tuổi và belt (`IoU = 0.932–0.990`); chỉ lệch cờ `occluded` của `child_seat` S5 (Bình `0`, Ngọc `1`), Long đã chốt giữ `occluded=0` theo ảnh gốc.
 - Pose: mình chạy `src/pose_evidence.py` trên `exports/before` và `exports/after`, rồi mở từng dòng có cờ trong CVAT cùng Long để xác nhận.
 
-**Một ca đã giải quyết.** Ảnh `d22_wb13.jpg`, ghế S3: em bé nằm trong ghế sơ sinh quay lưng về camera. Chỉ thấy chân, tất và một bàn tay, còn đầu bị thành ghế che hoàn toàn. Không có mốc đầu (ID 1–5) nào visible hoặc occluded, nên em bé thuộc `OUT_OF_SCOPE` theo guideline. Vì vậy mình không vẽ skeleton, nhưng box `person` child của em bé ở task OMS vẫn phải giữ (phần của Bình). Lượt Pose độc lập của Hưng cho ra kết quả khác: Hưng coi đầu em bé nằm trong vùng tối dưới chăn, đánh mốc đầu `occluded` và vẽ 1 skeleton `IN_SCOPE` với 11 điểm `visible`. Đây là bất đồng về scope giữa hai lượt gán. Mình đã chuyển cho Long chốt và ghi vào `qc/review_log.csv`. Kết quả chốt: <điền sau khi Long review>.
+**Một ca đã giải quyết.** Ảnh `d22_wb13.jpg`, ghế S3: em bé nằm trong ghế sơ sinh quay lưng về camera. Chỉ thấy chân, tất và một bàn tay, còn đầu bị thành ghế che hoàn toàn. Không có mốc đầu (ID 1–5) nào visible hoặc occluded, nên em bé thuộc `OUT_OF_SCOPE` theo guideline. Vì vậy mình không vẽ skeleton, nhưng box `person` child của em bé ở task OMS vẫn phải giữ (phần của Bình). Lượt Pose độc lập của Hưng cho ra kết quả khác: Hưng coi đầu em bé nằm trong vùng tối dưới chăn, đánh mốc đầu `occluded` và vẽ 1 skeleton `IN_SCOPE` với 11 điểm `visible`. Đây là bất đồng về scope giữa hai lượt gán. Mình đã chuyển cho Long chốt và ghi vào `qc/review_log.csv`. Kết quả chốt: sau khi kiểm tra ảnh gốc thấy phần đầu tối của trẻ kéo xuống `y≈590`, Long chốt bổ sung skeleton `S3` của Hưng (`11v/6o/0x`, `IN_SCOPE`) vào `exports/after/pose.xml` và chốt box OMS trẻ `S3` theo bản Hưng (`IoU=0.660` so với Bình).
 
 Ngoài ra, khi so với ghi chú của Hưng, mình thấy nhóm dùng cờ `occluded` chưa thống nhất. Mình bật `occluded=1` cho ghế trẻ và người lớn bị cắt ở đáy ảnh (theo bản chuẩn demo `D3_corrected.xml`). Hưng chỉ bật khi bị vật khác che, không bật khi bị cắt ở mép ảnh. Mình đã báo Long để thống nhất trước khi xuất `exports/after` (câu 7 phiếu QC).
 
@@ -62,5 +62,5 @@ Ngoài ra, khi so với ghi chú của Hưng, mình thấy nhóm dùng cờ `occ
   ```
 
   Cờ trong script: `UNCERTAIN_SCOPE` / `OUT_OF_SCOPE` (scope), `VISIBLE_AT_0_0` (quên bật outside), `BAD_SEAT`, `NO_PERSON_BOX_SAME_SEAT`, `MULTI_PERSON_SAME_SEAT`, `CENTER_OUTSIDE_BOX` (skeleton lệch box cùng ghế) và `PERSON_WITHOUT_SKELETON` (person trên ảnh Pose chưa có skeleton, cần ghi lý do ngoài scope).
-- Các dòng liên quan trong `qc/review_log.csv`: <liệt kê ảnh và mã annotation, ví dụ `d22_wb13.jpg`, `<image_uid>-p1`>.
+- Các dòng liên quan trong `qc/review_log.csv`: `d22_wb01.jpg` (`e8e680bd647e83b3-p1`, `UNCERTAIN_SCOPE`), `d22_wb08.jpg` (chốt Pose Bình), `d22_wb13.jpg` (`b3c031e8f6ed0651-b3`, bổ sung skeleton S3 của Hưng), `d22_wb17.jpg` (đối chiếu độc lập OMS với Bình), `d22_wb20.jpg` (chốt Pose Bình).
 - Mục *Seat map và bộ dữ liệu* trong `report/team/group_report.md`.
